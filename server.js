@@ -1,5 +1,7 @@
+
 const express = require("express");
 const path = require("path");
+const downloadRouter = require("./download");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -38,6 +40,8 @@ app.get("/api/lookup", async (req, res) => {
     res.status(500).json({ error: "Could not load video preview" });
   }
 });
+
+app.use("/api", downloadRouter);
 
 app.listen(PORT, () => {
   console.log(`TikSave running on port ${PORT}`);
