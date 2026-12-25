@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIKSAVE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b14;color:white;font-family:Arial;text-align:center;padding:25px}
+h1{font-size:38px;margin-top:65px;color:#20e0c0}
+p{color:#aaa}
+main{max-width:480px;margin:45px auto;background:#141a29;padding:25px;border-radius:20px}
+input{width:100%;padding:16px;border-radius:10px;border:0;margin:15px 0;font-size:15px}
+button{width:100%;padding:16px;border:0;border-radius:10px;background:#20e0c0;font-weight:bold;font-size:16px}
+#result{margin-top:20px;overflow-wrap:anywhere}
+img{max-width:100%;border-radius:12px;margin-top:15px}
+a{color:#20e0c0}
+</style>
+</head>
+<body>
+<h1>TIKSAVE</h1>
+<p>Save and preview your TikTok videos</p>
+<main>
+<h2>Paste TikTok Link</h2>
+<input id="url" placeholder="Paste video link here">
+<button onclick="lookup()">Fetch Video</button>
+<div id="result"></div>
+</main>
+<script>
+async function lookup(){
+ const url=document.getElementById("url").value.trim();
+ const result=document.getElementById("result");
+ result.textContent="Loading...";
+ try{
+  const r=await fetch("/api/lookup?url="+encodeURIComponent(url));
+  const d=await r.json();
+  if(!r.ok) throw new Error(d.error);
+  result.innerHTML="";
+  const title=document.createElement("h3");
+  title.textContent=d.title;
+  result.appendChild(title);
+  const author=document.createElement("p");
+  author.textContent="By "+d.author;
+  result.appendChild(author);
+  if(d.thumbnail){
+   const img=document.createElement("img");
+   img.src=d.thumbnail;
+   result.appendChild(img);
+  }
+  const link=document.createElement("a");
+  link.href=d.videoUrl;
+  link.target="_blank";
+  link.textContent="Open video on TikTok";
+  result.appendChild(link);
+ }catch(e){result.textContent=e.message||"Something went wrong";}
+}
+</script>
+</body>
+</html>
